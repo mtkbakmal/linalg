@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ op.title }}</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+{% if sizes %}
+{# ---- Шаг 2: ввод чисел ---- #}
+<form method="post" action="/op/{{ key }}">
+    {% for kind, name in op.fields %}
+    <section class="card">
+        {% if kind == "number" %}
+            <label>Число {{ name }}: <input type="number" step="any" name="{{ name }}" required></label>
+
+        {% else %}
+            <input type="hidden" name="rows_{{ name }}" value="{{ sizes[name].rows }}">
+            <input type="hidden" name="cols_{{ name }}" value="{{ sizes[name].cols }}">
+
+            {% if kind == "matrix" %}<h2>Матрица {{ name }}</h2>
+            {% elif kind == "vector" %}<h2>Вектор {{ name }}</h2>
+            {% else %}<h2>Система уравнений A·x = b</h2>{% endif %}
+
+            <table class="grid">
+                {% for i in range(sizes[name].rows) %}
+                <tr>
+                    {% for j in range(sizes[name].cols) %}
+                    <td>
+                        {% if kind == "vector" %}
+                        <input type="number" step="any" name="{{ name }}_{{ j }}" required>
+                        {% else %}
+                        <input type="number" step="any" name="{{ name }}_{{ i }}_{{ j }}" required>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                    {% if kind == "system" %}
+                    <td class="sign">=</td>
+                    <td><input type="number" step="any" name="b_{{ i }}" required></td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </table>
+        {% endif %}
+    </section>
+    {% endfor %}
+    <button class="button primary" type="submit">Вычислить</button>
+    <a class="button" href="/op/{{ key }}">Изменить размеры</a>
+</form>
+
+{% else %}
+{# ---- Шаг 1: выбор размеров ---- #}
+<form method="get" action="/op/{{ key }}">
+    {% for kind, name in op.fields %}
+        {% if kind == "matrix" %}
+        <section class="card">
+            <h2>Матрица {{ name }}</h2>
+            <label>Строк: <input type="number" name="rows_{{ name }}" min="1" max="10" value="3" required></label>
+            <label>Столбцов: <input type="number" name="cols_{{ name }}" min="1" max="10" value="3" required></label>
+        </section>
+        {% elif kind == "vector" %}
+        <section class="card">
+            <h2>Вектор {{ name }}</h2>
+            <label>Размерность: <input type="number" name="cols_{{ name }}" min="1" max="10" value="3" required></label>
+        </section>
+        {% elif kind == "system" %}
+        <section class="card">
+            <h2>Система уравнений</h2>
+            <label>Уравнений: <input type="number" name="rows_{{ name }}" min="1" max="10" value="3" required></label>
+            <label>Неизвестных: <input type="number" name="cols_{{ name }}" min="1" max="10" value="3" required></label>
+        </section>
+        {% endif %}
+    {% endfor %}
+    <button class="button primary" type="submit">Далее</button>
+    <a class="button" href="/">В меню</a>
+</form>
+{% endif %}
+{% endblock %}

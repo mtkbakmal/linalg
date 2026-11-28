@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Выберите операцию</h1>
+
+{% for group, items in groups.items() %}
+<section class="card">
+    <h2>{{ group }}</h2>
+    {% for key, title in items %}
+        <a class="button" href="/op/{{ key }}">{{ title }}</a>
+    {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}

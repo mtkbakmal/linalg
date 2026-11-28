@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ op.title }}</h1>
+
+{% if steps %}
+<section class="card">
+    <h2>Ход решения</h2>
+    {% for step in steps %}
+    <pre class="step">{{ step }}</pre>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% else %}
+<section class="card">
+    <h2>Ответ</h2>
+    <pre class="answer">{{ answer }}</pre>
+</section>
+{% endif %}
+
+<a class="button primary" href="/op/{{ key }}">Ещё раз</a>
+<a class="button" href="/">В меню</a>
+{% endblock %}
